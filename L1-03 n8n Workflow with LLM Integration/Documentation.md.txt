@@ -1,0 +1,84 @@
+# Workflow Logic
+
+## Step 1 - Webhook
+
+The workflow starts when a user sends a POST request to the webhook endpoint.
+
+Input Example
+
+{
+    "message":"What is Python?"
+}
+
+---
+
+## Step 2 - Edit Fields
+
+The incoming message is converted into a structured prompt.
+
+Example Prompt
+
+You are a helpful AI assistant.
+
+Answer the following question clearly.
+
+What is Python?
+
+---
+
+## Step 3 - HTTP Request
+
+The prompt is sent to the Ollama API.
+
+API Endpoint
+
+http://127.0.0.1:11434/api/generate
+
+Request Body
+
+{
+    "model":"llama3.2",
+    "prompt":"Generated Prompt",
+    "stream":false
+}
+
+---
+
+## Step 4 - Ollama
+
+The Llama 3.2 model processes the prompt and generates a response.
+
+---
+
+## Step 5 - Respond to Webhook
+
+The generated response is returned to the user as JSON.
+
+Example
+
+{
+    "answer":"Python is a high-level programming language..."
+}
+
+---
+
+## Workflow Summary
+
+User
+↓
+
+Webhook
+↓
+
+Edit Fields
+↓
+
+HTTP Request (Ollama)
+
+↓
+
+Respond to Webhook
+
+↓
+
+AI Response

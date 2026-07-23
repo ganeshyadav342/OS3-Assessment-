@@ -1,0 +1,125 @@
+{
+  "name": "AI Assistant using Ollama",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chat",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e38dadbd-c2c1-4bf4-8f93-33ef531c943c",
+      "name": "Webhook",
+      "webhookId": "07109be2-77d5-4921-bc52-a966f22976d3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d31d3f7e-c179-4a3b-9015-c82b372fc107",
+              "name": "prompt",
+              "value": "=={{\"You are a helpful AI assistant.\\n\\nAnswer the following question clearly:\\n\\n\" + $json.body.message}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "00ee67c2-4ba0-40f0-890c-3ea04b1208fd",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:11434/api/generate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n{\n  model: \"llama3.2\",\n  prompt: $json.prompt,\n  stream: false\n}\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "1c798f76-349d-4a4b-93f6-0ae91e7380a9",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{\n{\n  answer: $json.response\n}\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        624,
+        0
+      ],
+      "id": "45c6f3f3-1eff-4a44-83bf-cbf831216658",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dc16b9ed-7ecc-4373-b0ae-56b75f5d4bb3",
+  "meta": {
+    "instanceId": "bcd41d72a1542aa5306acac0c5a0f3fbe2dbc0d3840dab98977c1394530ebdcd"
+  },
+  "id": "ux0yqPGRh45h7V3a",
+  "tags": []
+}
